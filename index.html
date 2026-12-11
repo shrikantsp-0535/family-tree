@@ -764,7 +764,7 @@
         return n;
       }
       rootNode = prep(BASE, [0]);
-      var baseIds = {}; (function w(n) { baseIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
+      var baseIds = {}, endIds = {}; (function w(n) { baseIds[n.id] = 1; if (n.end) endIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
 
       var addedBy = {};
       function groupAdded() {
@@ -804,8 +804,10 @@
         row.appendChild(meta);
         var act = mk('div', 'row-act');
         if (tb) act.appendChild(tb);
-        var a = mk('button', 'ibtn add', '+'); a.type = 'button'; a.dataset.add = x.id;
-        a.setAttribute('aria-label', x.first + ' यांचे मूल जोडा'); act.appendChild(a);
+        if (!x.end) {
+          var a = mk('button', 'ibtn add', '+'); a.type = 'button'; a.dataset.add = x.id;
+          a.setAttribute('aria-label', x.first + ' यांचे मूल जोडा'); act.appendChild(a);
+        }
         var pb = mk('button', 'ibtn photo'); pb.type = 'button'; pb.dataset.photo = x.id;
         pb.setAttribute('aria-label', x.first + ' यांचा फोटो ' + (ph ? 'बदला' : 'जोडा')); pb.insertAdjacentHTML('afterbegin', CAM); act.appendChild(pb);
         if (x.isNew) {
@@ -897,7 +899,7 @@
         var b = e.target.closest('button'); if (!b) return;
         var ds = b.dataset;
         if (ds.toggle) { e.preventDefault(); openState[ds.toggle] = !(openState[ds.toggle] !== false); draw() }
-        else if (ds.add) { e.preventDefault(); adding = ds.add; openState[ds.add] = true; draft = { n: '', s: 'पाटील', ph: '' }; focusForm = true; delId = null; say(''); draw() }
+        else if (ds.add) { e.preventDefault(); if (endIds[ds.add]) return; adding = ds.add; openState[ds.add] = true; draft = { n: '', s: 'पाटील', ph: '' }; focusForm = true; delId = null; say(''); draw() }
         else if (ds.photo) { e.preventDefault(); photoFor = ds.photo; cardPhoto.value = ''; cardPhoto.click() }
         else if (ds.view) { e.preventDefault(); showPhoto(ds.view, ds.viewname || '') }
         else if (ds.cancel) { adding = null; say(''); draw() }
@@ -926,6 +928,7 @@
       tree.addEventListener('submit', function (e) {
         e.preventDefault();
         var parent = e.target.dataset.parent, n = draft.n.trim(), s2 = (draft.s || '').trim();
+        if (endIds[parent]) { say('या शाखेचा वंश समाप्त झाला आहे.', 'err'); return }
         if (!n) { say('नाव लिहा.', 'err'); return }
         if (!configured) { say('जोडणे सध्या उपलब्ध नाही.', 'err'); return }
         var pw = getPw() || (draft.w || '').trim();
