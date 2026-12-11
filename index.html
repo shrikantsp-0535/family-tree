@@ -698,6 +698,95 @@
       width: 14px;
       height: 14px
     }
+
+    @page {
+      size: landscape;
+      margin: 8mm
+    }
+
+    @media print {
+      :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --fg: #14282b;
+        --muted: #4b5d5f;
+        --ink: #0e5d66;
+        --line: #b8c6c5;
+        --chip: #edf3f2;
+        color-scheme: light
+      }
+
+      body {
+        background: #fff;
+        color: #14282b;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact
+      }
+
+      .hero {
+        background: none;
+        color: #14282b;
+        margin: 0 0 6px;
+        padding: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      .hero .in {
+        max-width: none;
+        padding: 0 0 4px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px
+      }
+
+      .hero h1 {
+        font-size: 1.3rem;
+        margin: 0
+      }
+
+      .eyebrow, .sub, .bar, .status, .legend, .note, .row-act, .form, .pmodal {
+        display: none !important
+      }
+
+      .stats {
+        gap: 14px
+      }
+
+      .stats div {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 4px
+      }
+
+      .stats b {
+        font-size: 1rem;
+        color: #0e5d66
+      }
+
+      .stats span {
+        color: #4b5d5f
+      }
+
+      .tree-wrap {
+        padding: 0
+      }
+
+      .card {
+        overflow: visible !important;
+        max-height: none !important;
+        border: 0 !important;
+        padding: 4px 0 0 !important;
+        background: transparent !important
+      }
+
+      .row {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid
+      }
+    }
   </style>
   <header class="hero">
     <div class="in">
@@ -718,6 +807,7 @@
         <button id="zoom-out" type="button">झूम −</button>
         <button id="zoom-reset" type="button">100%</button>
         <button id="zoom-in" type="button">झूम +</button>
+        <button id="print" type="button">प्रिंट / PDF</button>
       </div>
       <input id="card-photo" type="file" accept="image/*" hidden>
       <div id="photo-modal" class="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="photo-cap">
@@ -963,6 +1053,15 @@
       document.getElementById('zoom-out').onclick = function () { setZoom(zoomLevel - 0.1) };
       document.getElementById('zoom-in').onclick = function () { setZoom(zoomLevel + 0.1) };
       zoomReset.onclick = function () { setZoom(1) };
+
+      function fitForPrint() {
+        tree.style.zoom = 1;
+        var w = Math.max(1, tree.scrollWidth), h = Math.max(1, tree.scrollHeight);
+        tree.style.zoom = Math.min(1, 1020 / w, 650 / h);
+      }
+      window.addEventListener('beforeprint', fitForPrint);
+      window.addEventListener('afterprint', function () { tree.style.zoom = zoomLevel });
+      document.getElementById('print').onclick = function () { fitForPrint(); window.print() };
 
       function toThumb(file) {
         return new Promise(function (res, rej) {
