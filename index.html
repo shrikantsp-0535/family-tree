@@ -94,6 +94,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .note{margin-top:18px;color:var(--muted);font-size:.9rem}
 .note b{color:var(--fg)}
 .av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--chip);border:2px solid var(--line);flex:none}
+.av-btn{padding:0;border:0;background:none;border-radius:50%;display:inline-flex;line-height:0;cursor:zoom-in;flex:none}
+.av-btn:hover .av{border-color:var(--ink)}
+.pmodal{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);max-width:min(90vw,360px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.pmodal::backdrop{background:rgba(10,20,22,.7)}
+.pmodal-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+.pmodal-box img{width:min(76vw,300px);height:min(76vw,300px);object-fit:cover;border-radius:12px;background:var(--chip)}
+.pmodal-cap{margin:0;font-family:var(--disp);font-size:1.15rem;text-align:center}
+.pmodal-close{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;line-height:1}
 .pf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pl{font-weight:600;color:var(--ink);border:1px dashed var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
 .pl:hover{background:var(--chip)}
@@ -120,6 +128,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
       <button id="zoom-in" type="button">झूम +</button>
     </div>
     <input id="card-photo" type="file" accept="image/*" hidden>
+    <dialog id="photo-modal" class="pmodal" aria-labelledby="photo-cap">
+      <div class="pmodal-box">
+        <button id="photo-close" type="button" class="pmodal-close" aria-label="बंद करा">×</button>
+        <img id="photo-big" alt="">
+        <p id="photo-cap" class="pmodal-cap"></p>
+      </div>
+    </dialog>
     <p class="status" id="st" role="status" aria-live="polite"></p>
     <div class="legend">
       <span><i class="sw g"></i> जुनी पिढी ते नवी पिढी</span>
@@ -173,7 +188,13 @@ var PH_OK=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,90000}$/;
 function fillRow(row,x,d,count,tb){
   row.style.setProperty('--g','color-mix(in oklab, var(--old) '+Math.max(0,100-(d-1)*6)+'%, var(--young))');
   var ph=x.isNew?x.ph:(basePhotos[x.id]||'');
-  if(ph&&PH_OK.test(ph)){var im=mk('img','av');im.alt='';im.width=56;im.height=56;im.src=ph;row.appendChild(im)}
+  if(ph&&PH_OK.test(ph)){
+    var avb=mk('button','av-btn'); avb.type='button'; avb.dataset.view=ph;
+    avb.dataset.viewname=x.first+(x.sn?' '+x.sn:'');
+    avb.setAttribute('aria-label',x.first+' यांचा मोठा फोटो पहा');
+    var im=mk('img','av');im.alt='';im.width=56;im.height=56;im.src=ph;
+    avb.appendChild(im); row.appendChild(avb);
+  }
   var hd=mk('div','row-head');
   hd.appendChild(mk('span','name',x.first));
   if(x.sn)hd.appendChild(mk('span','sn',x.sn));
@@ -281,6 +302,7 @@ tree.addEventListener('click',function(e){
   if(ds.toggle){e.preventDefault();openState[ds.toggle]=!(openState[ds.toggle]!==false);draw()}
   else if(ds.add){e.preventDefault();adding=ds.add;openState[ds.add]=true;draft={n:'',s:'पाटील',ph:''};focusForm=true;delId=null;say('');draw()}
   else if(ds.photo){e.preventDefault();photoFor=ds.photo;cardPhoto.value='';cardPhoto.click()}
+  else if(ds.view){e.preventDefault();showPhoto(ds.view,ds.viewname||'')}
   else if(ds.cancel){adding=null;say('');draw()}
   else if(ds.del){e.preventDefault();delId=ds.del;draw()}
   else if(ds.delno){e.preventDefault();delId=null;draw()}
@@ -398,6 +420,20 @@ function errText(err){
   if(err&&err.wrong){clearPw();return 'पासवर्ड चुकीचा आहे.'}
   return 'सध्या जोडता आले नाही. कनेक्शन तपासून पुन्हा प्रयत्न करा.';
 }
+
+var pModal=document.getElementById('photo-modal'), pBig=document.getElementById('photo-big'), pCap=document.getElementById('photo-cap');
+function showPhoto(src,name){
+  if(!PH_OK.test(src))return;
+  pBig.src=src; pBig.alt=name; pCap.textContent=name;
+  if(pModal.showModal)pModal.showModal();
+  else pModal.setAttribute('open','');
+}
+function closePhoto(){
+  if(pModal.close)pModal.close();
+  else pModal.removeAttribute('open');
+}
+document.getElementById('photo-close').onclick=closePhoto;
+pModal.addEventListener('click',function(e){if(e.target===pModal)closePhoto()});
 
 var cardPhoto=document.getElementById('card-photo');
 cardPhoto.addEventListener('change',function(){
