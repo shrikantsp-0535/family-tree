@@ -652,6 +652,64 @@
       text-align: center
     }
 
+    .pmodal-info {
+      margin: 0;
+      font-size: .92rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: pre-wrap;
+      max-width: 100%;
+      overflow-wrap: break-word
+    }
+
+    .pmodal-edit {
+      font-size: .82rem;
+      padding: 4px 12px
+    }
+
+    .nodb .pmodal-edit {
+      display: none
+    }
+
+    .pmodal-form {
+      display: grid;
+      gap: 8px;
+      width: min(76vw, 340px)
+    }
+
+    .pmodal-form textarea,
+    .pmodal-form input {
+      font: inherit;
+      font-size: 15px;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
+      box-sizing: border-box
+    }
+
+    .pmodal-form .fb {
+      display: flex;
+      gap: 8px;
+      justify-content: center
+    }
+
+    .pmodal-form .go {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink)
+    }
+
+    .pmodal-err {
+      margin: 0;
+      font-size: .82rem;
+      color: var(--warn);
+      text-align: center;
+      min-height: 1.2em
+    }
+
     .pmodal-close {
       position: absolute;
       top: 8px;
@@ -823,6 +881,17 @@
           <button id="photo-close" type="button" class="pmodal-close" aria-label="बंद करा">×</button>
           <img id="photo-big" alt="">
           <p id="photo-cap" class="pmodal-cap"></p>
+          <p id="photo-info" class="pmodal-info" hidden></p>
+          <button id="photo-info-btn" type="button" class="pmodal-edit">माहिती जोडा</button>
+          <form id="photo-info-form" class="pmodal-form" hidden>
+            <textarea id="photo-info-in" rows="3" maxlength="500" placeholder="या व्यक्तीबद्दल अधिक माहिती लिहा…"></textarea>
+            <input id="photo-info-pw" type="password" maxlength="80" autocomplete="off" placeholder="कुटुंबाचा पासवर्ड" required>
+            <p id="photo-info-err" class="pmodal-err" role="status"></p>
+            <div class="fb">
+              <button type="submit" class="go">जतन करा</button>
+              <button id="photo-info-cancel" type="button">रद्द</button>
+            </div>
+          </form>
         </div>
       </div>
       <p class="status" id="st" role="status" aria-live="polite"></p>
@@ -883,6 +952,7 @@
         var ph = x.isNew ? x.ph : (basePhotos[x.id] || '');
         if (ph && PH_OK.test(ph)) {
           var avb = mk('button', 'av-btn'); avb.type = 'button'; avb.dataset.view = ph;
+          avb.dataset.viewid = x.id;
           avb.dataset.viewname = x.first + (x.sn ? ' ' + x.sn : '');
           avb.setAttribute('aria-label', x.first + ' यांचा मोठा फोटो पहा');
           var im = mk('img', 'av'); im.alt = ''; im.width = 56; im.height = 56; im.src = ph;
@@ -997,7 +1067,7 @@
         if (ds.toggle) { e.preventDefault(); openState[ds.toggle] = !(openState[ds.toggle] !== false); draw() }
         else if (ds.add) { e.preventDefault(); if (endIds[ds.add]) return; adding = ds.add; openState[ds.add] = true; draft = { n: '', s: 'पाटील', ph: '' }; focusForm = true; delId = null; say(''); draw() }
         else if (ds.photo) { e.preventDefault(); photoFor = ds.photo; cardPhoto.value = ''; cardPhoto.click() }
-        else if (ds.view) { e.preventDefault(); showPhoto(ds.view, ds.viewname || '') }
+        else if (ds.view) { e.preventDefault(); showPhoto(ds.view, ds.viewname || '', ds.viewid || '') }
         else if (ds.cancel) { adding = null; say(''); draw() }
         else if (ds.del) { e.preventDefault(); delId = ds.del; draw() }
         else if (ds.delno) { e.preventDefault(); delId = null; draw() }
@@ -1130,15 +1200,75 @@
       }
 
       var pModal = document.getElementById('photo-modal'), pBig = document.getElementById('photo-big'), pCap = document.getElementById('photo-cap');
-      function showPhoto(src, name) {
+      var pInfo = document.getElementById('photo-info'), pInfoBtn = document.getElementById('photo-info-btn'), pInfoForm = document.getElementById('photo-info-form');
+      var pInfoIn = document.getElementById('photo-info-in'), pInfoPw = document.getElementById('photo-info-pw'), pInfoErr = document.getElementById('photo-info-err');
+      var viewPersonId = '';
+      function getPersonInfo(id) {
+        if (!id) return '';
+        if (baseIds[id]) return baseInfo[id] || '';
+        for (var i = 0; i < added.length; i++) if (added[i].id === id) return added[i].info || '';
+        return '';
+      }
+      function setLocalPersonInfo(id, val) {
+        if (baseIds[id]) { baseInfo[id] = val; return; }
+        for (var i = 0; i < added.length; i++) if (added[i].id === id) { added[i].info = val; break; }
+      }
+      function renderModalInfo(val) {
+        pInfo.textContent = val;
+        pInfo.hidden = !val;
+        pInfoBtn.textContent = val ? 'माहिती बदला' : 'माहिती जोडा';
+      }
+      function showPhoto(src, name, id) {
         if (!PH_OK.test(src)) return;
+        viewPersonId = id || '';
         pBig.src = src; pBig.alt = name; pCap.textContent = name;
+        renderModalInfo(getPersonInfo(viewPersonId));
+        pInfoForm.hidden = true;
+        pInfoBtn.hidden = !viewPersonId;
+        pInfoErr.textContent = '';
         pModal.hidden = false;
       }
       function closePhoto() {
         pModal.hidden = true;
+        pInfoForm.hidden = true;
+        pInfoPw.value = '';
+        pInfoErr.textContent = '';
         pBig.removeAttribute('src');
       }
+      pInfoBtn.onclick = function () {
+        pInfoIn.value = getPersonInfo(viewPersonId);
+        pInfoPw.value = '';
+        pInfoErr.textContent = '';
+        pInfoBtn.hidden = true;
+        pInfoForm.hidden = false;
+        pInfoIn.focus();
+      };
+      document.getElementById('photo-info-cancel').onclick = function () {
+        pInfoForm.hidden = true;
+        pInfoBtn.hidden = false;
+        pInfoErr.textContent = '';
+      };
+      pInfoForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!viewPersonId || !configured) return;
+        var pw = pInfoPw.value.trim();
+        if (!pw) { pInfoErr.textContent = 'पासवर्ड आवश्यक आहे.'; return; }
+        var val = pInfoIn.value.trim().slice(0, 500);
+        var btn = pInfoForm.querySelector('.go'); if (btn) btn.disabled = true;
+        pInfoErr.textContent = '';
+        rpc('set_person_info', { p_pw: pw, p_id: viewPersonId, p_info: val }).then(function () {
+          setLocalPersonInfo(viewPersonId, val);
+          renderModalInfo(val);
+          pInfoForm.hidden = true;
+          pInfoBtn.hidden = false;
+          pInfoPw.value = '';
+          return load();
+        }).catch(function (err) {
+          pInfoErr.textContent = err && err.wrong ? 'पासवर्ड चुकीचा आहे.' : 'माहिती जतन करता आली नाही.';
+        }).then(function () {
+          if (btn) btn.disabled = false;
+        });
+      });
       document.getElementById('photo-close').onclick = closePhoto;
       pModal.addEventListener('click', function (e) { if (e.target === pModal) closePhoto() });
       window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pModal.hidden) closePhoto() });
@@ -1157,7 +1287,7 @@
       });
 
       var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      var phCache = {}, basePhCache = {}, basePhotos = {}, lastSig = null, netBad = false;
+      var phCache = {}, basePhCache = {}, basePhotos = {}, baseInfo = {}, lastSig = null, netBad = false;
       function fetchPhotoBatch(ids, table, idCol, cache) {
         var chain = Promise.resolve();
         for (var i = 0; i < ids.length; i += 15)(function (part) {
@@ -1170,8 +1300,10 @@
       function noteSet(t) { var n = document.getElementById('note-text'); if (n) n.textContent = t }
       function load() {
         return Promise.all([
-          api('people?select=id,parent,name,surname,created_at,has_photo,rev&order=created_at.asc&limit=2000'),
-          api('base_photos?select=node_id,rev&limit=2000').catch(function () { return [] })
+          api('people?select=id,parent,name,surname,created_at,has_photo,rev,info&order=created_at.asc&limit=2000')
+            .catch(function () { return api('people?select=id,parent,name,surname,created_at,has_photo,rev&order=created_at.asc&limit=2000') }),
+          api('base_photos?select=node_id,rev,info&limit=2000')
+            .catch(function () { return api('base_photos?select=node_id,rev&limit=2000').catch(function () { return [] }) })
         ]).then(function (res) {
           var rows = (res[0] || []).filter(function (v) { return v && UUID.test(v.id) && typeof v.name === 'string' && v.name && typeof v.parent === 'string' });
           var bRows = (res[1] || []).filter(function (v) { return v && typeof v.node_id === 'string' && baseIds[v.node_id] });
@@ -1183,17 +1315,19 @@
           ]).then(function () {
             var list = rows.map(function (v) {
               var c = phCache[v.id];
-              return { id: v.id, n: v.name.slice(0, 60), s: (v.surname || '').slice(0, 40), p: v.parent, t: Date.parse(v.created_at) || 0, ph: (v.has_photo && c && c.rev === v.rev) ? c.data : '' };
+              return { id: v.id, n: v.name.slice(0, 60), s: (v.surname || '').slice(0, 40), p: v.parent, t: Date.parse(v.created_at) || 0, info: (typeof v.info === 'string' ? v.info.slice(0, 500) : ''), ph: (v.has_photo && c && c.rev === v.rev) ? c.data : '' };
             });
-            var nextBase = {};
+            var nextBase = {}, nextBaseInfo = {};
             bRows.forEach(function (v) {
               var c = basePhCache[v.node_id];
               if (c && c.rev === v.rev && c.data) nextBase[v.node_id] = c.data;
+              if (typeof v.info === 'string' && v.info) nextBaseInfo[v.node_id] = v.info.slice(0, 500);
             });
-            var sig = list.map(function (d) { return d.id + '|' + d.n + '|' + d.s + '|' + d.p + '|' + (d.ph ? d.ph.length : 0) }).join('~')
-              + '#' + Object.keys(nextBase).sort().map(function (k) { return k + '|' + (basePhCache[k] ? basePhCache[k].rev : 0) + '|' + nextBase[k].length }).join('~');
+            var sig = list.map(function (d) { return d.id + '|' + d.n + '|' + d.s + '|' + d.p + '|' + d.info + '|' + (d.ph ? d.ph.length : 0) }).join('~')
+              + '#' + Object.keys(nextBase).sort().map(function (k) { return k + '|' + (basePhCache[k] ? basePhCache[k].rev : 0) + '|' + nextBase[k].length }).join('~')
+              + '#' + Object.keys(nextBaseInfo).sort().map(function (k) { return k + '|' + nextBaseInfo[k] }).join('~');
             if (netBad) { netBad = false; if (st.classList.contains('err') && !adding) say('') }
-            if (sig !== lastSig) { lastSig = sig; added = list; basePhotos = nextBase; draw() }
+            if (sig !== lastSig) { lastSig = sig; added = list; basePhotos = nextBase; baseInfo = nextBaseInfo; draw() }
           });
         }).catch(function () { netBad = true; say('जोडलेली नावे मिळवता आली नाहीत. कनेक्शन तपासा.', 'err') });
       }
