@@ -21,7 +21,7 @@ Paste both into `config.js`.
 3. After a minute your site is at `https://shrikantsp-0535.github.io/family-tree/`.
 
 ## Using it
-- Press **+** next to a name to add a child. Enter the name, choose an optional photo, enter the family password (asked once per phone), then **जोडा**.
+- Press **+** next to a name to add a child. Enter the name, choose an optional photo, enter the family password, then **जोडा**.
 - Press the camera button on any name to add or change its photo, and **×** on names added later to remove the name (and everyone under it).
 - Everyone sees new names within about 30 seconds, or at once when they reopen the page.
 
