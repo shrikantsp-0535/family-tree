@@ -884,8 +884,10 @@
           <p id="photo-info" class="pmodal-info" hidden></p>
           <button id="photo-info-btn" type="button" class="pmodal-edit">माहिती जोडा</button>
           <form id="photo-info-form" class="pmodal-form" hidden>
-            <textarea id="photo-info-in" rows="3" maxlength="500" placeholder="या व्यक्तीबद्दल अधिक माहिती लिहा…"></textarea>
-            <input id="photo-info-pw" type="password" maxlength="80" autocomplete="off" placeholder="कुटुंबाचा पासवर्ड" required>
+            <textarea id="photo-info-in" rows="3" maxlength="500"
+              placeholder="या व्यक्तीबद्दल अधिक माहिती लिहा…"></textarea>
+            <input id="photo-info-pw" type="password" maxlength="80" autocomplete="off" placeholder="कुटुंबाचा पासवर्ड"
+              required>
             <p id="photo-info-err" class="pmodal-err" role="status"></p>
             <div class="fb">
               <button type="submit" class="go">जतन करा</button>
@@ -922,22 +924,24 @@
       function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
       function say(msg, kind) { st.textContent = msg || ''; st.className = 'status' + (kind ? ' ' + kind : '') }
 
-      function prep(x, path) {
-        var n = { id: 'b' + path.join('-'), first: x.n.replace(/\s*पाटील\s*$/, ''), sn: 'पाटील', end: !!x.end, isNew: false, kids: [] };
+      function prep(x, path, father) {
+        var first = x.n.replace(/\s*पाटील\s*$/, '');
+        var n = { id: 'b' + path.join('-'), first: first, father: father || '', sn: 'पाटील', end: !!x.end, isNew: false, kids: [] };
         baseCount++;
-        (x.c || []).forEach(function (k, i) { n.kids.push(prep(k, path.concat(i))) });
+        (x.c || []).forEach(function (k, i) { n.kids.push(prep(k, path.concat(i), first)) });
         return n;
       }
-      rootNode = prep(BASE, [0]);
-      var baseIds = {}, endIds = {}; (function w(n) { baseIds[n.id] = 1; if (n.end) endIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
+      rootNode = prep(BASE, [0], '');
+      var baseIds = {}, endIds = {}, baseFirst = {}; (function w(n) { baseIds[n.id] = 1; baseFirst[n.id] = n.first; if (n.end) endIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
 
       var addedBy = {};
       function groupAdded() {
         addedBy = {};
-        var ids = {}; added.forEach(function (d) { ids[d.id] = 1 });
+        var ids = {}, addedFirst = {}; added.forEach(function (d) { ids[d.id] = 1; addedFirst[d.id] = d.n });
         added.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0) }).forEach(function (d) {
           var p = (baseIds[d.p] || ids[d.p]) ? d.p : rootNode.id;
-          (addedBy[p] = addedBy[p] || []).push({ id: d.id, first: d.n, sn: d.s, ph: d.ph, end: false, isNew: true, kids: [] });
+          var father = baseFirst[p] || addedFirst[p] || '';
+          (addedBy[p] = addedBy[p] || []).push({ id: d.id, first: d.n, father: father, sn: d.s, ph: d.ph, end: false, isNew: true, kids: [] });
         });
       }
       function childrenOf(x) { return x.kids.concat(addedBy[x.id] || []) }
@@ -953,7 +957,7 @@
         if (ph && PH_OK.test(ph)) {
           var avb = mk('button', 'av-btn'); avb.type = 'button'; avb.dataset.view = ph;
           avb.dataset.viewid = x.id;
-          avb.dataset.viewname = x.first + (x.sn ? ' ' + x.sn : '');
+          avb.dataset.viewname = [x.first, x.father, x.sn].filter(Boolean).join(' ');
           avb.setAttribute('aria-label', x.first + ' यांचा मोठा फोटो पहा');
           var im = mk('img', 'av'); im.alt = ''; im.width = 56; im.height = 56; im.src = ph;
           avb.appendChild(im); row.appendChild(avb);
