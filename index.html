@@ -93,13 +93,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .form .go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .note{margin-top:18px;color:var(--muted);font-size:.9rem}
 .note b{color:var(--fg)}
-.av{width:56px;height:84px;aspect-ratio:2/3;border-radius:10px;object-fit:cover;object-position:center 15%;background:var(--chip);border:2px solid var(--line);flex:none}
-.av-btn{padding:0;border:0;background:none;border-radius:10px;display:inline-flex;line-height:0;cursor:zoom-in;flex:none}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 15%;background:var(--chip);border:2px solid var(--line);flex:none}
+.av-btn{padding:0;border:0;background:none;border-radius:50%;display:inline-flex;line-height:0;cursor:zoom-in;flex:none}
 .av-btn:hover .av{border-color:var(--ink)}
-.pmodal{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);max-width:min(92vw,420px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.pmodal{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);max-width:min(92vw,520px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
 .pmodal::backdrop{background:rgba(10,20,22,.7)}
 .pmodal-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
-.pmodal-box img{display:block;width:min(74vw,300px);aspect-ratio:2/3;height:auto;max-height:74vh;object-fit:cover;object-position:center 15%;border-radius:12px;background:var(--chip)}
+.pmodal-box img{display:block;max-width:min(82vw,460px);max-height:74vh;width:auto;height:auto;object-fit:contain;border-radius:12px;background:var(--chip)}
 .pmodal-cap{margin:0;font-family:var(--disp);font-size:1.15rem;text-align:center}
 .pmodal-close{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;line-height:1}
 .pf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -192,7 +192,7 @@ function fillRow(row,x,d,count,tb){
     var avb=mk('button','av-btn'); avb.type='button'; avb.dataset.view=ph;
     avb.dataset.viewname=x.first+(x.sn?' '+x.sn:'');
     avb.setAttribute('aria-label',x.first+' यांचा मोठा फोटो पहा');
-    var im=mk('img','av');im.alt='';im.width=56;im.height=84;im.src=ph;
+    var im=mk('img','av');im.alt='';im.width=56;im.height=56;im.src=ph;
     avb.appendChild(im); row.appendChild(avb);
   }
   var hd=mk('div','row-head');
@@ -233,7 +233,7 @@ function formFor(x){
   r.appendChild(n); r.appendChild(s); f.appendChild(r);
   if(!getPw()){var w=mk('input'); w.id='f-w'; w.type='password'; w.placeholder='कुटुंबाचा पासवर्ड'; w.autocomplete='off'; w.maxLength=80; w.value=draft.w||''; w.setAttribute('aria-label','कुटुंबाचा पासवर्ड'); f.appendChild(w)}
   var pf=mk('div','pf');
-  var pv=mk('img','av'); pv.id='f-prev'; pv.alt=''; pv.width=56; pv.height=84;
+  var pv=mk('img','av'); pv.id='f-prev'; pv.alt=''; pv.width=56; pv.height=56;
   if(draft.ph&&PH_OK.test(draft.ph))pv.src=draft.ph; else pv.hidden=true;
   var pl=mk('label','pl','फोटो निवडा (ऐच्छिक)'); pl.htmlFor='f-p'; pl.tabIndex=0;
   var pi=mk('input'); pi.type='file'; pi.id='f-p'; pi.accept='image/*'; pi.hidden=true;
