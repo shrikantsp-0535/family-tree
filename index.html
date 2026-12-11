@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>वंशवृक्ष</title>
+<meta name="description" content="पाटील कुटुंबाचा वंशवृक्ष. कुटुंबीय नवीन नावे आणि फोटो जोडू शकतात.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Tiro+Devanagari+Marathi&display=swap">
+<style>
+/* Layout: dark teal masthead with counts, then person cards; stripe colour runs teal (oldest) to marigold (newest); main line gets a marigold fill */
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --fg:#14282b; --muted:#586a6c;
+  --ink:#0e5d66; --line:#cfd9d8; --chip:#e4ecea;
+  --old:#1f7f8a; --young:#e0a21b; --gold:#e0a21b;
+  --hero:#0e3b43; --hero-fg:#f1f7f6; --hero-mut:#a9c7c9;
+  --new:#1c7a4f; --new-soft:#e1f3ea; --warn:#9a5b00;
+  --font:'Mukta','Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif;
+  --disp:'Tiro Devanagari Marathi','Mukta','Noto Serif Devanagari',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1517; --surface:#142124; --fg:#e6f0ef; --muted:#93a8a9;
+  --ink:#7fd0d8; --line:#26393c; --chip:#1d2f32;
+  --old:#4fb3bd; --young:#f0b93a; --gold:#f0b93a;
+  --hero:#0a2a30; --hero-fg:#eaf5f4; --hero-mut:#8fb3b6;
+  --new:#6fd6a3; --new-soft:#173326; --warn:#f0b35a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1517; --surface:#142124; --fg:#e6f0ef; --muted:#93a8a9;
+  --ink:#7fd0d8; --line:#26393c; --chip:#1d2f32;
+  --old:#4fb3bd; --young:#f0b93a; --gold:#f0b93a;
+  --hero:#0a2a30; --hero-fg:#eaf5f4; --hero-mut:#8fb3b6;
+  --new:#6fd6a3; --new-soft:#173326; --warn:#f0b35a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5;padding-bottom:48px}
+.in{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--hero);color:var(--hero-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:22px;margin-bottom:18px}
+.eyebrow{margin:0;font-size:.8rem;letter-spacing:.12em;color:var(--hero-mut);font-weight:600}
+h1{font-family:var(--disp);font-weight:400;font-size:2.4rem;line-height:1.2;margin:4px 0 2px;text-wrap:balance}
+.sub{margin:0 0 18px;color:var(--hero-mut)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1.1;color:var(--young);font-variant-numeric:tabular-nums}
+.stats span{font-size:.8rem;color:var(--hero-mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.status{min-height:1.5em;font-size:.9rem;color:var(--muted);margin:0 0 10px}
+.status.err{color:var(--warn)}
+.status.ok{color:var(--new)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.85rem;margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw.g{background:linear-gradient(90deg,var(--old),var(--young));border:0;width:18px;height:5px;display:inline-block;border-radius:3px}
+.card{overflow:auto;padding:24px;background:var(--bg);border:1px solid var(--line);border-radius:14px;cursor:grab;max-height:78vh}
+.card.dragging{cursor:grabbing;user-select:none}
+.tree-wrap{max-width:100%;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin:0 auto}
+.otree,.otree ul{list-style:none;margin:0;padding:0}
+.otree{display:inline-flex;flex-direction:column;align-items:center;min-width:100%}
+.otree li{display:flex;flex-direction:column;align-items:center;position:relative;margin:0}
+.otree ul.children-row{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;position:relative;padding-top:20px}
+.otree ul.children-row::before{content:'';position:absolute;top:0;left:50%;width:2px;height:20px;background:var(--line);transform:translateX(-50%)}
+.otree ul.children-row>li{padding:20px 6px 0 6px}
+.otree ul.children-row>li::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--line)}
+.otree ul.children-row>li:first-child::before{left:50%}
+.otree ul.children-row>li:last-child::before{right:50%}
+.otree ul.children-row>li:first-child:last-child::before{display:none}
+.otree ul.children-row>li::after{content:'';position:absolute;top:0;left:50%;width:2px;height:20px;background:var(--line);transform:translateX(-50%)}
+.stack-parent{display:flex;flex-direction:column;align-items:flex-start}
+.otree ul.children-stack{display:flex;flex-direction:column;align-items:flex-start;position:relative;margin-left:18px;padding-top:8px}
+.otree ul.children-stack>li{align-items:flex-start;position:relative;padding:4px 0 4px 16px}
+.otree ul.children-stack>li::before{content:'';position:absolute;left:0;top:50%;width:16px;height:2px;background:var(--line)}
+.otree ul.children-stack>li::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--line)}
+.otree ul.children-stack>li:last-child::after{bottom:50%}
+.node-wrap{display:flex;flex-direction:column;align-items:center}
+.row{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 10px;margin:0;min-width:112px;max-width:168px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--g,var(--old));border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.row-head{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.row-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.row-act{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px}
+.tbtn{width:24px;height:24px;padding:0;border:1px solid var(--line);background:var(--bg);border-radius:6px;display:grid;place-items:center;color:var(--muted);flex:none}
+.tbtn:hover{background:var(--chip)}
+.tw{width:14px;height:14px;flex:none;color:var(--muted);transition:transform .15s}
+.tbtn[aria-expanded="true"] .tw{transform:rotate(90deg)}
+.name{font-family:var(--disp);font-size:1.05rem}
+.sn{font-family:var(--font);color:var(--muted);font-size:.78rem}
+.b{font-size:.68rem;font-weight:600;color:var(--muted);background:var(--chip);border-radius:20px;padding:0 6px;line-height:1.45}
+.b.new{color:var(--new);background:var(--new-soft)}
+.gen{font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ibtn{width:24px;height:24px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1rem;line-height:1;flex:none}
+.ibtn.del{color:var(--warn);font-size:.95rem}
+.nodb .ibtn.add,.nowrite .ibtn.add,.nodb .ibtn.del,.nowrite .ibtn.del,.nodb .ibtn.photo,.nowrite .ibtn.photo{display:none}
+.ask{font-size:.75rem;color:var(--warn);display:inline-flex;align-items:center;gap:4px}
+.ask button{padding:1px 7px;font-size:.75rem}
+.form{display:grid;gap:8px;margin:6px 0 0 0;padding:10px;min-width:220px;border:1px solid var(--line);border-radius:10px;background:var(--surface);z-index:2}
+.form .ft{font-weight:600;font-size:.95rem}
+.form .fr{display:flex;flex-wrap:wrap;gap:8px}
+.form input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;flex:1 1 140px}
+.form .fb{display:flex;gap:8px;flex-wrap:wrap}
+.form .go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.note{margin-top:18px;color:var(--muted);font-size:.9rem}
+.note b{color:var(--fg)}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--chip);border:2px solid var(--line);flex:none}
+.pf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pl{font-weight:600;color:var(--ink);border:1px dashed var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.pl:hover{background:var(--chip)}
+.pl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ibtn.photo svg{width:14px;height:14px}
+</style>
+<header class="hero"><div class="in">
+  <p class="eyebrow">कौटुंबिक वृक्ष</p>
+  <h1>पाटील वंशवृक्ष</h1>
+  <p class="sub">अमृत पाटील यांच्यापासून आजच्या पिढीपर्यंत</p>
+  <div class="stats">
+    <div><b id="s-total">0</b><span>व्यक्ती</span></div>
+    <div><b id="s-gen">0</b><span>पिढ्या</span></div>
+    <div><b id="s-new">0</b><span>नवीन जोडलेले</span></div>
+  </div>
+</div></header>
+<main>
+  <div class="in">
+    <div class="bar">
+      <button id="open" type="button">सर्व उघडा</button>
+      <button id="close" type="button">सर्व बंद करा</button>
+      <button id="zoom-out" type="button">झूम −</button>
+      <button id="zoom-reset" type="button">100%</button>
+      <button id="zoom-in" type="button">झूम +</button>
+    </div>
+    <input id="card-photo" type="file" accept="image/*" hidden>
+    <p class="status" id="st" role="status" aria-live="polite"></p>
+    <div class="legend">
+      <span><i class="sw g"></i> जुनी पिढी ते नवी पिढी</span>
+      <span><span class="b new">नवीन</span> नंतर जोडलेले नाव</span>
+      <span><span class="b">वंश समाप्त</span> मूळ पानावर "End"</span>
+    </div>
+  </div>
+  <div class="tree-wrap">
+    <div class="card" id="card"><ul id="tree" class="otree"></ul></div>
+  </div>
+  <div class="in">
+    <p class="note" id="note-text"><b>टीप:</b> नवीन व्यक्ती जोडण्यासाठी नावापुढील + दाबा. फोटो ऐच्छिक आहे. जोडलेली नावे आणि फोटो सर्व कुटुंबीयांना दिसतात. नाव जोडण्यासाठी कुटुंबाचा पासवर्ड लागतो. चुकून जोडलेले नाव × ने काढता येते.</p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+var BASE={"n":"अमृत पाटील","main":1,"c":[{"n":"देवबा पाटील","main":1,"c":[{"n":"रायाजी पाटील","main":1,"c":[{"n":"देवाजी पाटील","main":1,"c":[{"n":"शिवाजी पाटील","main":1,"c":[{"n":"निंबाजी पाटील","main":1,"c":[{"n":"धनाजी पाटील","main":1,"c":[{"n":"उखा पाटील","main":1,"c":[{"n":"तोताराम पाटील","main":1,"c":[{"n":"मोतीराम पाटील","main":1,"c":[{"n":"तुकाराम पाटील","main":1,"c":[{"n":"शंकर पाटील","main":1,"c":[{"n":"सुरेश पाटील","main":1,"c":[{"n":"दीपक पाटील","main":1,"c":[{"n":"अनिकेत पाटील"},{"n":"श्रीकांत पाटील"}]},{"n":"संदीप पाटील","c":[{"n":"तेजस पाटील"}]}]},{"n":"रमेश पाटील","c":[{"n":"दिनेश पाटील","c":[{"n":"तन्मय पाटील"}]},{"n":"नितीन पाटील"}]},{"n":"विजय पाटील","c":[{"n":"युवराज पाटील","c":[{"n":"ध्रुव पाटील"}]}]},{"n":"किशोर पाटील","c":[{"n":"राकेश पाटील","end":1}]}]},{"n":"रामभाऊ पाटील","c":[{"n":"वसंता पाटील","c":[{"n":"अनंत पाटील"}]},{"n":"संजय पाटील","c":[{"n":"शैलेश पाटील","c":[{"n":"अर्णव पाटील"}]},{"n":"गोपाळ पाटील"}]}]},{"n":"रघुनाथ पाटील","c":[{"n":"वासुदेव पाटील","c":[{"n":"पवन पाटील"}]}]},{"n":"गोपाळ पाटील","end":1}]}]},{"n":"सखाराम पाटील","c":[{"n":"कृष्ण पाटील","c":[{"n":"विक्रम पाटील","c":[{"n":"रामा पाटील","c":[{"n":"अविनाश पाटील","c":[{"n":"अथर्व पाटील"}]}]}]},{"n":"लक्ष्मण पाटील","c":[{"n":"दामू पाटील","c":[{"n":"ज्ञानेश्वर पाटील","c":[{"n":"शुभम पाटील"}]},{"n":"विनोद पाटील"},{"n":"तुषार पाटील"}]}]},{"n":"भगवान पाटील","c":[{"n":"रवींद्र पाटील","end":1},{"n":"अरुण पाटील","c":[{"n":"वैभव पाटील"},{"n":"प्रशांत पाटील"}]}]},{"n":"नामदेव पाटील","c":[{"n":"वासुदेव पाटील","c":[{"n":"धीरज पाटील"}]},{"n":"अनिल पाटील","c":[{"n":"कार्तिक पाटील"},{"n":"गणेश पाटील"}]},{"n":"शरद पाटील","c":[{"n":"निलेश पाटील","c":[{"n":"साहिल पाटील"}]},{"n":"अमोल पाटील","end":1}]}]},{"n":"काशीराम पाटील","end":1},{"n":"मारुती पाटील","c":[{"n":"भावडू पाटील","c":[{"n":"प्रभाकर पाटील","c":[{"n":"आशिष पाटील"}]},{"n":"देवबा पाटील","c":[{"n":"लोकेश पाटील"}]}]}]}]}]},{"n":"शिवराम पाटील","c":[{"n":"आनंदा पाटील","c":[{"n":"ओंकार पाटील","c":[{"n":"शैलेश पाटील"},{"n":"प्रदीप पाटील"}]},{"n":"एकनाथ पाटील","c":[{"n":"मनोहर पाटील","c":[{"n":"प्रमाद पाटील"},{"n":"राजेंद्र पाटील"},{"n":"दीपक पाटील","end":1}]}]}]}]}]},{"n":"शाम पाटील","end":1},{"n":"पुर्ना पाटील","c":[{"n":"सेनू पाटील","end":1},{"n":"सीताराम पाटील","c":[{"n":"नीना पाटील","c":[{"n":"उत्तम पाटील","end":1},{"n":"प्रल्हाद पाटील","c":[{"n":"निळकंठ पाटील","c":[{"n":"उमेश पाटील"},{"n":"गणेश पाटील"}]},{"n":"मधुकर पाटील","c":[{"n":"मयूर पाटील"},{"n":"अमोल पाटील"}]},{"n":"सुधाकर पाटील","c":[{"n":"आलोक पाटील"},{"n":"निकेल पाटील"}]}]}]}]},{"n":"सोमा पाटील","c":[{"n":"देविदास पाटील","c":[{"n":"सुभाष पाटील","c":[{"n":"सचिन पाटील"}]},{"n":"प्रकाश पाटील","c":[{"n":"दिलीप पाटील"},{"n":"संदीप पाटील"}]},{"n":"राजू पाटील"},{"n":"अशोक पाटील"}]}]}]}]}]},{"n":"गनाजी पाटील","c":[{"n":"हरी पाटील","end":1},{"n":"हिराजी पाटील","end":1}]}]},{"n":"गंगाराम पाटील","c":[{"n":"देविवस पाटील","end":1}]}]}]}]}]}]};
+var tree=document.getElementById('tree'), st=document.getElementById('st'), sT=document.getElementById('s-total'), sG=document.getElementById('s-gen'), sN=document.getElementById('s-new');
+var photoFor=null, db=null, added=[], openState={}, adding=null, focusForm=false, draft={n:'',s:'पाटील',ph:''}, delId=null, rootNode=null, baseCount=0;
+document.body.classList.add('nodb');
+
+function mk(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function say(msg,kind){st.textContent=msg||'';st.className='status'+(kind?' '+kind:'')}
+
+function prep(x,path){
+  var n={id:'b'+path.join('-'),first:x.n.replace(/\s*पाटील\s*$/,''),sn:'पाटील',end:!!x.end,isNew:false,kids:[]};
+  baseCount++;
+  (x.c||[]).forEach(function(k,i){n.kids.push(prep(k,path.concat(i)))});
+  return n;
+}
+rootNode=prep(BASE,[0]);
+var baseIds={};(function w(n){baseIds[n.id]=1;n.kids.forEach(w)})(rootNode);
+
+var addedBy={};
+function groupAdded(){
+  addedBy={};
+  var ids={};added.forEach(function(d){ids[d.id]=1});
+  added.slice().sort(function(a,b){return (a.t||0)-(b.t||0)}).forEach(function(d){
+    var p=(baseIds[d.p]||ids[d.p])?d.p:rootNode.id;
+    (addedBy[p]=addedBy[p]||[]).push({id:d.id,first:d.n,sn:d.s,ph:d.ph,end:false,isNew:true,kids:[]});
+  });
+}
+function childrenOf(x){return x.kids.concat(addedBy[x.id]||[])}
+
+var ARROW='<svg class="tw" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>';
+
+var CAM='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5h2.2L5.4 4h5.2l1.2 1.5H14v7H2z"/><circle cx="8" cy="9" r="2.3"/></svg>';
+var PH_OK=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,90000}$/;
+
+function fillRow(row,x,d,count,tb){
+  row.style.setProperty('--g','color-mix(in oklab, var(--old) '+Math.max(0,100-(d-1)*6)+'%, var(--young))');
+  var ph=x.isNew?x.ph:(basePhotos[x.id]||'');
+  if(ph&&PH_OK.test(ph)){var im=mk('img','av');im.alt='';im.width=56;im.height=56;im.src=ph;row.appendChild(im)}
+  var hd=mk('div','row-head');
+  hd.appendChild(mk('span','name',x.first));
+  if(x.sn)hd.appendChild(mk('span','sn',x.sn));
+  row.appendChild(hd);
+  var meta=mk('div','row-meta');
+  meta.appendChild(mk('span','gen','पिढी '+d));
+  if(count)meta.appendChild(mk('span','b',count+' मुले'));
+  if(x.end)meta.appendChild(mk('span','b','वंश समाप्त'));
+  if(x.isNew)meta.appendChild(mk('span','b new','नवीन'));
+  row.appendChild(meta);
+  var act=mk('div','row-act');
+  if(tb)act.appendChild(tb);
+  var a=mk('button','ibtn add','+'); a.type='button'; a.dataset.add=x.id;
+  a.setAttribute('aria-label',x.first+' यांचे मूल जोडा'); act.appendChild(a);
+  var pb=mk('button','ibtn photo'); pb.type='button'; pb.dataset.photo=x.id;
+  pb.setAttribute('aria-label',x.first+' यांचा फोटो '+(ph?'बदला':'जोडा')); pb.insertAdjacentHTML('afterbegin',CAM); act.appendChild(pb);
+  if(x.isNew){
+    if(delId===x.id){
+      var q=mk('span','ask','हटवायचे?');
+      var y=mk('button',null,'हो'); y.type='button'; y.dataset.delyes=x.id;
+      var no=mk('button',null,'नाही'); no.type='button'; no.dataset.delno='1';
+      q.appendChild(y); q.appendChild(no); act.appendChild(q);
+    }else{
+      var dl=mk('button','ibtn del','×'); dl.type='button'; dl.dataset.del=x.id;
+      dl.setAttribute('aria-label',x.first+' हटवा'); act.appendChild(dl);
+    }
+  }
+  row.appendChild(act);
+}
+function formFor(x){
+  var f=mk('form','form'); f.dataset.parent=x.id;
+  f.appendChild(mk('div','ft',x.first+' यांचे मूल जोडा'));
+  var r=mk('div','fr');
+  var n=mk('input'); n.id='f-n'; n.placeholder='नाव'; n.required=true; n.maxLength=60; n.autocomplete='off'; n.value=draft.n; n.setAttribute('aria-label','नाव');
+  var s=mk('input'); s.id='f-s'; s.placeholder='आडनाव'; s.maxLength=40; s.autocomplete='off'; s.value=draft.s; s.setAttribute('aria-label','आडनाव');
+  r.appendChild(n); r.appendChild(s); f.appendChild(r);
+  if(!getPw()){var w=mk('input'); w.id='f-w'; w.type='password'; w.placeholder='कुटुंबाचा पासवर्ड'; w.autocomplete='off'; w.maxLength=80; w.value=draft.w||''; w.setAttribute('aria-label','कुटुंबाचा पासवर्ड'); f.appendChild(w)}
+  var pf=mk('div','pf');
+  var pv=mk('img','av'); pv.id='f-prev'; pv.alt=''; pv.width=56; pv.height=56;
+  if(draft.ph&&PH_OK.test(draft.ph))pv.src=draft.ph; else pv.hidden=true;
+  var pl=mk('label','pl','फोटो निवडा (ऐच्छिक)'); pl.htmlFor='f-p'; pl.tabIndex=0;
+  var pi=mk('input'); pi.type='file'; pi.id='f-p'; pi.accept='image/*'; pi.hidden=true;
+  pl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pi.click()}});
+  pf.appendChild(pv); pf.appendChild(pl); pf.appendChild(pi); f.appendChild(pf);
+  var b=mk('div','fb');
+  var go=mk('button','go','जोडा'); go.type='submit';
+  var c=mk('button',null,'रद्द'); c.type='button'; c.dataset.cancel='1';
+  b.appendChild(go); b.appendChild(c); f.appendChild(b);
+  return f;
+}
+function render(x,d){
+  var kids=childrenOf(x), li=mk('li');
+  var showForm=adding===x.id;
+  var isOpen=kids.length&&(showForm||openState[x.id]!==false);
+  var wrap=mk('div','node-wrap');
+  var row=mk('div','row');
+  var tb=null;
+  if(kids.length){
+    tb=mk('button','tbtn'); tb.type='button'; tb.dataset.toggle=x.id;
+    tb.setAttribute('aria-expanded',isOpen?'true':'false');
+    tb.setAttribute('aria-label',x.first+' शाखा '+(isOpen?'बंद करा':'उघडा'));
+    tb.insertAdjacentHTML('afterbegin',ARROW);
+  }
+  fillRow(row,x,d,kids.length,tb);
+  wrap.appendChild(row);
+  if(showForm)wrap.appendChild(formFor(x));
+  var allLeaves=kids.length>1&&kids.every(function(k){return childrenOf(k).length===0&&adding!==k.id});
+  if(isOpen&&allLeaves){
+    var sp=mk('div','stack-parent');
+    sp.appendChild(wrap);
+    var ul=mk('ul','children-stack');
+    kids.forEach(function(k){ul.appendChild(render(k,d+1))});
+    sp.appendChild(ul);
+    li.appendChild(sp);
+  }else{
+    li.appendChild(wrap);
+    if(isOpen){
+      var ul=mk('ul','children-row');
+      kids.forEach(function(k){ul.appendChild(render(k,d+1))});
+      li.appendChild(ul);
+    }
+  }
+  return li;
+}
+function count(x){var c=1;childrenOf(x).forEach(function(k){c+=count(k)});return c}
+function depthOf(x){var m=0;childrenOf(x).forEach(function(k){m=Math.max(m,depthOf(k))});return m+1}
+function draw(){
+  var ae=document.activeElement, keep=ae&&(ae.id==='f-n'||ae.id==='f-s'||ae.id==='f-w')?ae.id:null;
+  groupAdded();
+  tree.textContent='';
+  tree.appendChild(render(rootNode,1));
+  sT.textContent=count(rootNode); sG.textContent=depthOf(rootNode); sN.textContent=added.length;
+  if(adding&&focusForm){var i=document.getElementById('f-n');if(i)i.focus();focusForm=false}
+  else if(keep){var k=document.getElementById(keep);if(k){k.focus();var l=k.value.length;try{k.setSelectionRange(l,l)}catch(x){}}}
+}
+
+tree.addEventListener('input',function(e){
+  if(e.target.id==='f-n')draft.n=e.target.value;
+  if(e.target.id==='f-s')draft.s=e.target.value;
+  if(e.target.id==='f-w')draft.w=e.target.value;
+});
+tree.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  var ds=b.dataset;
+  if(ds.toggle){e.preventDefault();openState[ds.toggle]=!(openState[ds.toggle]!==false);draw()}
+  else if(ds.add){e.preventDefault();adding=ds.add;openState[ds.add]=true;draft={n:'',s:'पाटील',ph:''};focusForm=true;delId=null;say('');draw()}
+  else if(ds.photo){e.preventDefault();photoFor=ds.photo;cardPhoto.value='';cardPhoto.click()}
+  else if(ds.cancel){adding=null;say('');draw()}
+  else if(ds.del){e.preventDefault();delId=ds.del;draw()}
+  else if(ds.delno){e.preventDefault();delId=null;draw()}
+  else if(ds.delyes){e.preventDefault();removePerson(ds.delyes)}
+});
+
+(function(){
+  var card=document.getElementById('card'), drag=false, sx=0, sy=0, sl=0, st0=0;
+  card.addEventListener('mousedown',function(e){
+    if(e.target.closest('button,input,form'))return;
+    drag=true; sx=e.clientX; sy=e.clientY; sl=card.scrollLeft; st0=card.scrollTop;
+    card.classList.add('dragging');
+  });
+  window.addEventListener('mousemove',function(e){
+    if(!drag)return;
+    card.scrollLeft=sl-(e.clientX-sx);
+    card.scrollTop=st0-(e.clientY-sy);
+  });
+  window.addEventListener('mouseup',function(){
+    if(!drag)return;
+    drag=false; card.classList.remove('dragging');
+  });
+})();
+tree.addEventListener('submit',function(e){
+  e.preventDefault();
+  var parent=e.target.dataset.parent, n=draft.n.trim(), s2=(draft.s||'').trim();
+  if(!n){say('नाव लिहा.','err');return}
+  if(!configured){say('जोडणे सध्या उपलब्ध नाही.','err');return}
+  var pw=getPw()||(draft.w||'').trim();
+  if(!pw){say('कुटुंबाचा पासवर्ड लिहा.','err');return}
+  var go=e.target.querySelector('.go'); if(go)go.disabled=true;
+  rpc('add_person',{p_pw:pw,p_parent:parent,p_name:n,p_surname:s2,p_photo:draft.ph||null}).then(function(){
+    setPw(pw); adding=null; say(n+' जोडले.','ok'); return load();
+  }).catch(function(err){
+    if(go)go.disabled=false;
+    say(errText(err),'err');
+  });
+});
+function removePerson(id){
+  delId=null;
+  var pw=askPw(); if(!pw){say('पासवर्ड आवश्यक आहे.','err');draw();return}
+  rpc('delete_person',{p_pw:pw,p_id:id}).then(function(){setPw(pw);say('नाव काढले.','ok');return load()})
+    .catch(function(err){say(err&&err.wrong?errText(err):'नाव काढता आले नाही.','err')});
+  draw();
+}
+function setAll(v){
+  (function w(n){openState[n.id]=v;childrenOf(n).forEach(w)})(rootNode);
+  draw();
+}
+document.getElementById('open').onclick=function(){setAll(true)};
+document.getElementById('close').onclick=function(){setAll(false);openState[rootNode.id]=true;draw()};
+
+var zoomLevel=1, zoomReset=document.getElementById('zoom-reset');
+function setZoom(z){
+  zoomLevel=Math.max(0.3,Math.min(1.5,Math.round(z*10)/10));
+  tree.style.zoom=zoomLevel;
+  zoomReset.textContent=Math.round(zoomLevel*100)+'%';
+}
+document.getElementById('zoom-out').onclick=function(){setZoom(zoomLevel-0.1)};
+document.getElementById('zoom-in').onclick=function(){setZoom(zoomLevel+0.1)};
+zoomReset.onclick=function(){setZoom(1)};
+
+function toThumb(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){
+      var S=200,w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);
+      if(!m){URL.revokeObjectURL(url);rej(new Error('size'));return}
+      var c=document.createElement('canvas'); c.width=S; c.height=S;
+      c.getContext('2d').drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+      URL.revokeObjectURL(url);
+      try{res(c.toDataURL('image/jpeg',0.78))}catch(e){rej(e)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('img'))};
+    im.src=url;
+  });
+}
+tree.addEventListener('change',function(e){
+  if(e.target.id!=='f-p')return;
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  say('फोटो तयार होत आहे…');
+  toThumb(f).then(function(u){
+    draft.ph=u;
+    var pv=document.getElementById('f-prev'); if(pv){pv.src=u;pv.hidden=false}
+    say('');
+  },function(){say('हा फोटो वापरता आला नाही. दुसरा फोटो निवडा.','err')});
+});
+
+var PW_KEY='patil_vanshavruksh_pw';
+function getPw(){try{return localStorage.getItem(PW_KEY)||''}catch(e){return ''}}
+function setPw(v){try{localStorage.setItem(PW_KEY,v)}catch(e){}}
+function clearPw(){try{localStorage.removeItem(PW_KEY)}catch(e){}}
+function askPw(){
+  var p=getPw(); if(p)return p;
+  try{p=window.prompt('कुटुंबाचा पासवर्ड')}catch(e){p=''}
+  return (p||'').trim();
+}
+
+var CFG=window.FAMILY_TREE_CONFIG||{}, BASE_URL=String(CFG.url||'').replace(/\/+$/,''), KEY=String(CFG.key||'');
+var configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(BASE_URL)&&KEY.length>20&&!/PASTE/.test(KEY);
+function api(path,opts){
+  opts=opts||{};
+  var h={apikey:KEY,'Content-Type':'application/json'};
+  if(KEY.indexOf('eyJ')===0)h.Authorization='Bearer '+KEY;
+  return fetch(BASE_URL+'/rest/v1/'+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+    if(r.ok)return r.text().then(function(t){try{return t?JSON.parse(t):null}catch(e){return null}});
+    return r.text().then(function(t){
+      var m='';try{m=(JSON.parse(t).message)||''}catch(e){}
+      var er=new Error(m||('http '+r.status)); er.wrong=/wrong_password/.test(m); throw er;
+    });
+  });
+}
+function rpc(name,args){return api('rpc/'+name,{method:'POST',body:args})}
+function errText(err){
+  if(err&&err.wrong){clearPw();return 'पासवर्ड चुकीचा आहे.'}
+  return 'सध्या जोडता आले नाही. कनेक्शन तपासून पुन्हा प्रयत्न करा.';
+}
+
+var cardPhoto=document.getElementById('card-photo');
+cardPhoto.addEventListener('change',function(){
+  var f=cardPhoto.files&&cardPhoto.files[0], id=photoFor; photoFor=null;
+  if(!f||!id)return;
+  var pw=askPw(); if(!pw){say('पासवर्ड आवश्यक आहे.','err');return}
+  say('फोटो तयार होत आहे…');
+  toThumb(f).then(function(u){
+    return baseIds[id]?rpc('set_base_photo',{p_pw:pw,p_node_id:id,p_photo:u}):rpc('set_photo',{p_pw:pw,p_id:id,p_photo:u});
+  })
+    .then(function(){setPw(pw);say('फोटो जोडला.','ok');return load()})
+    .catch(function(err){say(err&&err.wrong?errText(err):'फोटो जोडता आला नाही. पुन्हा प्रयत्न करा.','err')});
+});
+
+var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var phCache={}, basePhCache={}, basePhotos={}, lastSig=null, netBad=false;
+function fetchPhotoBatch(ids,table,idCol,cache){
+  var chain=Promise.resolve();
+  for(var i=0;i<ids.length;i+=15)(function(part){
+    chain=chain.then(function(){return api(table+'?select='+idCol+',photo,rev&'+idCol+'=in.('+part.map(encodeURIComponent).join(',')+')')}).then(function(rs){
+      (rs||[]).forEach(function(r){cache[r[idCol]]={rev:r.rev,data:(typeof r.photo==='string'&&PH_OK.test(r.photo))?r.photo:''}});
+    });
+  })(ids.slice(i,i+15));
+  return chain;
+}
+function noteSet(t){var n=document.getElementById('note-text');if(n)n.textContent=t}
+function load(){
+  return Promise.all([
+    api('people?select=id,parent,name,surname,created_at,has_photo,rev&order=created_at.asc&limit=2000'),
+    api('base_photos?select=node_id,rev&limit=2000').catch(function(){return []})
+  ]).then(function(res){
+    var rows=(res[0]||[]).filter(function(v){return v&&UUID.test(v.id)&&typeof v.name==='string'&&v.name&&typeof v.parent==='string'});
+    var bRows=(res[1]||[]).filter(function(v){return v&&typeof v.node_id==='string'&&baseIds[v.node_id]});
+    var need=rows.filter(function(v){var c=phCache[v.id];return v.has_photo&&(!c||c.rev!==v.rev)}).map(function(v){return v.id});
+    var needBase=bRows.filter(function(v){var c=basePhCache[v.node_id];return !c||c.rev!==v.rev}).map(function(v){return v.node_id});
+    return Promise.all([
+      fetchPhotoBatch(need,'people','id',phCache),
+      fetchPhotoBatch(needBase,'base_photos','node_id',basePhCache).catch(function(){})
+    ]).then(function(){
+      var list=rows.map(function(v){
+        var c=phCache[v.id];
+        return {id:v.id,n:v.name.slice(0,60),s:(v.surname||'').slice(0,40),p:v.parent,t:Date.parse(v.created_at)||0,ph:(v.has_photo&&c&&c.rev===v.rev)?c.data:''};
+      });
+      var nextBase={};
+      bRows.forEach(function(v){
+        var c=basePhCache[v.node_id];
+        if(c&&c.rev===v.rev&&c.data)nextBase[v.node_id]=c.data;
+      });
+      var sig=list.map(function(d){return d.id+'|'+d.n+'|'+d.s+'|'+d.p+'|'+(d.ph?d.ph.length:0)}).join('~')
+        +'#'+Object.keys(nextBase).sort().map(function(k){return k+'|'+(basePhCache[k]?basePhCache[k].rev:0)+'|'+nextBase[k].length}).join('~');
+      if(netBad){netBad=false;if(st.classList.contains('err')&&!adding)say('')}
+      if(sig!==lastSig){lastSig=sig;added=list;basePhotos=nextBase;draw()}
+    });
+  }).catch(function(){netBad=true;say('जोडलेली नावे मिळवता आली नाहीत. कनेक्शन तपासा.','err')});
+}
+function start(){
+  document.body.classList.remove('nodb');
+  load();
+  setInterval(function(){if(!document.hidden)load()},30000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+}
+
+draw();
+if(configured)start();
+else noteSet('डेटाबेस अजून जोडलेला नाही. config.js मध्ये Supabase ची माहिती भरा (SETUP.md पहा).');
+})();
+</script>
+</body></html>
