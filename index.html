@@ -93,13 +93,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .form .go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .note{margin-top:18px;color:var(--muted);font-size:.9rem}
 .note b{color:var(--fg)}
-.av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--chip);border:2px solid var(--line);flex:none}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 20%;background:var(--chip);border:2px solid var(--line);flex:none}
 .av-btn{padding:0;border:0;background:none;border-radius:50%;display:inline-flex;line-height:0;cursor:zoom-in;flex:none}
 .av-btn:hover .av{border-color:var(--ink)}
-.pmodal{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);max-width:min(90vw,360px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.pmodal{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);max-width:min(92vw,520px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
 .pmodal::backdrop{background:rgba(10,20,22,.7)}
 .pmodal-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
-.pmodal-box img{width:min(76vw,300px);height:min(76vw,300px);object-fit:cover;border-radius:12px;background:var(--chip)}
+.pmodal-box img{display:block;max-width:min(82vw,460px);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:12px;background:var(--chip)}
 .pmodal-cap{margin:0;font-family:var(--disp);font-size:1.15rem;text-align:center}
 .pmodal-close{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1.15rem;line-height:1}
 .pf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -369,12 +369,18 @@ function toThumb(file){
   return new Promise(function(res,rej){
     var url=URL.createObjectURL(file), im=new Image();
     im.onload=function(){
-      var S=200,w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);
-      if(!m){URL.revokeObjectURL(url);rej(new Error('size'));return}
-      var c=document.createElement('canvas'); c.width=S; c.height=S;
-      c.getContext('2d').drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+      var M=480,w=im.naturalWidth,h=im.naturalHeight;
+      if(!w||!h){URL.revokeObjectURL(url);rej(new Error('size'));return}
+      var scale=Math.min(1,M/Math.max(w,h));
+      var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+      var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+      c.getContext('2d').drawImage(im,0,0,cw,ch);
       URL.revokeObjectURL(url);
-      try{res(c.toDataURL('image/jpeg',0.78))}catch(e){rej(e)}
+      try{
+        var q=0.78, u=c.toDataURL('image/jpeg',q);
+        while(u.length>88000&&q>0.4){q-=0.12;u=c.toDataURL('image/jpeg',q)}
+        res(u);
+      }catch(e){rej(e)}
     };
     im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('img'))};
     im.src=url;
