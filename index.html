@@ -830,7 +830,7 @@
         var n = mk('input'); n.id = 'f-n'; n.placeholder = 'नाव'; n.required = true; n.maxLength = 60; n.autocomplete = 'off'; n.value = draft.n; n.setAttribute('aria-label', 'नाव');
         var s = mk('input'); s.id = 'f-s'; s.placeholder = 'आडनाव'; s.maxLength = 40; s.autocomplete = 'off'; s.value = draft.s; s.setAttribute('aria-label', 'आडनाव');
         r.appendChild(n); r.appendChild(s); f.appendChild(r);
-        if (!getPw()) { var w = mk('input'); w.id = 'f-w'; w.type = 'password'; w.placeholder = 'कुटुंबाचा पासवर्ड'; w.autocomplete = 'off'; w.maxLength = 80; w.value = draft.w || ''; w.setAttribute('aria-label', 'कुटुंबाचा पासवर्ड'); f.appendChild(w) }
+        var w = mk('input'); w.id = 'f-w'; w.type = 'password'; w.placeholder = 'कुटुंबाचा पासवर्ड'; w.required = true; w.autocomplete = 'off'; w.maxLength = 80; w.value = draft.w || ''; w.setAttribute('aria-label', 'कुटुंबाचा पासवर्ड'); f.appendChild(w);
         var pf = mk('div', 'pf');
         var pv = mk('img', 'av'); pv.id = 'f-prev'; pv.alt = ''; pv.width = 56; pv.height = 56;
         if (draft.ph && PH_OK.test(draft.ph)) pv.src = draft.ph; else pv.hidden = true;
@@ -931,11 +931,11 @@
         if (endIds[parent]) { say('या शाखेचा वंश समाप्त झाला आहे.', 'err'); return }
         if (!n) { say('नाव लिहा.', 'err'); return }
         if (!configured) { say('जोडणे सध्या उपलब्ध नाही.', 'err'); return }
-        var pw = getPw() || (draft.w || '').trim();
+        var pw = (draft.w || '').trim();
         if (!pw) { say('कुटुंबाचा पासवर्ड लिहा.', 'err'); return }
         var go = e.target.querySelector('.go'); if (go) go.disabled = true;
         rpc('add_person', { p_pw: pw, p_parent: parent, p_name: n, p_surname: s2, p_photo: draft.ph || null }).then(function () {
-          setPw(pw); adding = null; say(n + ' जोडले.', 'ok'); return load();
+          adding = null; draft.w = ''; say(n + ' जोडले.', 'ok'); return load();
         }).catch(function (err) {
           if (go) go.disabled = false;
           say(errText(err), 'err');
@@ -944,7 +944,7 @@
       function removePerson(id) {
         delId = null;
         var pw = askPw(); if (!pw) { say('पासवर्ड आवश्यक आहे.', 'err'); draw(); return }
-        rpc('delete_person', { p_pw: pw, p_id: id }).then(function () { setPw(pw); say('नाव काढले.', 'ok'); return load() })
+        rpc('delete_person', { p_pw: pw, p_id: id }).then(function () { say('नाव काढले.', 'ok'); return load() })
           .catch(function (err) { say(err && err.wrong ? errText(err) : 'नाव काढता आले नाही.', 'err') });
         draw();
       }
@@ -997,12 +997,9 @@
         }, function () { say('हा फोटो वापरता आला नाही. दुसरा फोटो निवडा.', 'err') });
       });
 
-      var PW_KEY = 'patil_vanshavruksh_pw';
-      function getPw() { try { return localStorage.getItem(PW_KEY) || '' } catch (e) { return '' } }
-      function setPw(v) { try { localStorage.setItem(PW_KEY, v) } catch (e) { } }
-      function clearPw() { try { localStorage.removeItem(PW_KEY) } catch (e) { } }
+      try { localStorage.removeItem('patil_vanshavruksh_pw') } catch (e) { }
       function askPw() {
-        var p = getPw(); if (p) return p;
+        var p = '';
         try { p = window.prompt('कुटुंबाचा पासवर्ड') } catch (e) { p = '' }
         return (p || '').trim();
       }
@@ -1023,7 +1020,7 @@
       }
       function rpc(name, args) { return api('rpc/' + name, { method: 'POST', body: args }) }
       function errText(err) {
-        if (err && err.wrong) { clearPw(); return 'पासवर्ड चुकीचा आहे.' }
+        if (err && err.wrong) return 'पासवर्ड चुकीचा आहे.';
         return 'सध्या जोडता आले नाही. कनेक्शन तपासून पुन्हा प्रयत्न करा.';
       }
 
@@ -1050,7 +1047,7 @@
         toThumb(f).then(function (u) {
           return baseIds[id] ? rpc('set_base_photo', { p_pw: pw, p_node_id: id, p_photo: u }) : rpc('set_photo', { p_pw: pw, p_id: id, p_photo: u });
         })
-          .then(function () { setPw(pw); say('फोटो जोडला.', 'ok'); return load() })
+          .then(function () { say('फोटो जोडला.', 'ok'); return load() })
           .catch(function (err) { say(err && err.wrong ? errText(err) : 'फोटो जोडता आला नाही. पुन्हा प्रयत्न करा.', 'err') });
       });
 
