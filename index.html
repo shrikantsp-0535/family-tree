@@ -757,6 +757,31 @@
       height: 14px
     }
 
+    .doc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      padding: 3px 9px;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      text-decoration: none;
+      touch-action: manipulation
+    }
+
+    .doc-btn:hover {
+      border-color: var(--ink)
+    }
+
+    .doc-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px
+    }
+
     @page {
       size: landscape;
       margin: 8mm
@@ -811,6 +836,7 @@
       .legend,
       .note,
       .row-act,
+      .doc-btn,
       .form,
       .pmodal {
         display: none !important
@@ -992,6 +1018,13 @@
           }
         }
         row.appendChild(act);
+        if (x.first === 'तुकाराम' && x.father === 'मोतीराम') {
+          var doc = mk('a', 'doc-btn', 'Magistrate Letter');
+          doc.href = 'https://drive.google.com/file/d/15oAIwwVjA73w95OLkEEWLl79DIubjpBX/view';
+          doc.target = '_blank';
+          doc.rel = 'noopener noreferrer';
+          row.appendChild(doc);
+        }
       }
       function formFor(x) {
         var f = mk('form', 'form'); f.dataset.parent = x.id;
@@ -1081,7 +1114,7 @@
       (function () {
         var card = document.getElementById('card'), drag = false, sx = 0, sy = 0, sl = 0, st0 = 0;
         card.addEventListener('mousedown', function (e) {
-          if (e.target.closest('button,input,form')) return;
+          if (e.target.closest('button,input,form,a')) return;
           drag = true; sx = e.clientX; sy = e.clientY; sl = card.scrollLeft; st0 = card.scrollTop;
           card.classList.add('dragging');
         });
