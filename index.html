@@ -500,6 +500,25 @@
       font-size: 1.05rem
     }
 
+    .name-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    .name-btn:hover .name {
+      color: var(--ink)
+    }
+
     .sn {
       font-family: var(--font);
       color: var(--muted);
@@ -693,6 +712,7 @@
 
     .pmodal-cap {
       margin: 0;
+      padding: 0 32px;
       font-family: var(--disp);
       font-size: 1.15rem;
       text-align: center
@@ -1049,17 +1069,25 @@
       function fillRow(row, x, d, count, tb) {
         row.style.setProperty('--g', 'color-mix(in oklab, var(--old) ' + Math.max(0, 100 - (d - 1) * 6) + '%, var(--young))');
         var ph = x.isNew ? x.ph : (basePhotos[x.id] || '');
-        if (ph && PH_OK.test(ph)) {
+        var hasPh = !!(ph && PH_OK.test(ph));
+        var fullName = [x.first, x.father, x.sn, x.sfx].filter(Boolean).join(' ');
+        if (hasPh) {
           var avb = mk('button', 'av-btn'); avb.type = 'button'; avb.dataset.view = ph;
           avb.dataset.viewid = x.id;
-          avb.dataset.viewname = [x.first, x.father, x.sn, x.sfx].filter(Boolean).join(' ');
+          avb.dataset.viewname = fullName;
           avb.setAttribute('aria-label', x.first + ' यांचा मोठा फोटो पहा');
           var im = mk('img', 'av'); im.alt = ''; im.width = 56; im.height = 56; im.src = ph;
           avb.appendChild(im); row.appendChild(avb);
         }
         var hd = mk('div', 'row-head');
-        hd.appendChild(mk('span', 'name', x.first));
-        if (x.sn || x.sfx) hd.appendChild(mk('span', 'sn', [x.sn, x.sfx].filter(Boolean).join(' ')));
+        var nb = mk('button', 'name-btn'); nb.type = 'button';
+        nb.dataset.view = hasPh ? ph : '';
+        nb.dataset.viewid = x.id;
+        nb.dataset.viewname = fullName;
+        nb.setAttribute('aria-label', x.first + ' यांची माहिती पहा किंवा जोडा');
+        nb.appendChild(mk('span', 'name', x.first));
+        if (x.sn || x.sfx) nb.appendChild(mk('span', 'sn', [x.sn, x.sfx].filter(Boolean).join(' ')));
+        hd.appendChild(nb);
         row.appendChild(hd);
         var meta = mk('div', 'row-meta');
         meta.appendChild(mk('span', 'gen', 'पिढी ' + d));
@@ -1173,7 +1201,7 @@
         if (ds.toggle) { e.preventDefault(); openState[ds.toggle] = !(openState[ds.toggle] !== false); draw() }
         else if (ds.add) { e.preventDefault(); if (endIds[ds.add]) return; adding = ds.add; openState[ds.add] = true; draft = { n: '', s: 'पाटील', ph: '' }; focusForm = true; delId = null; say(''); draw() }
         else if (ds.photo) { e.preventDefault(); photoFor = ds.photo; cardPhoto.value = ''; cardPhoto.click() }
-        else if (ds.view) { e.preventDefault(); showPhoto(ds.view, ds.viewname || '', ds.viewid || '') }
+        else if (ds.view || ds.viewid) { e.preventDefault(); showPhoto(ds.view || '', ds.viewname || '', ds.viewid || '') }
         else if (ds.cancel) { adding = null; say(''); draw() }
         else if (ds.del) { e.preventDefault(); delId = ds.del; draw() }
         else if (ds.delno) { e.preventDefault(); delId = null; draw() }
@@ -1325,9 +1353,12 @@
         pInfoBtn.textContent = val ? 'माहिती बदला' : 'माहिती जोडा';
       }
       function showPhoto(src, name, id) {
-        if (!PH_OK.test(src)) return;
+        var hasImg = !!(src && PH_OK.test(src));
+        if (!hasImg && !id) return;
         viewPersonId = id || '';
-        pBig.src = src; pBig.alt = name; pCap.textContent = name;
+        if (hasImg) { pBig.src = src; pBig.alt = name; pBig.hidden = false; }
+        else { pBig.removeAttribute('src'); pBig.alt = ''; pBig.hidden = true; }
+        pCap.textContent = name;
         renderModalInfo(getPersonInfo(viewPersonId));
         pInfoForm.hidden = true;
         pInfoBtn.hidden = !viewPersonId;
