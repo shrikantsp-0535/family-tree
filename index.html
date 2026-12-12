@@ -134,6 +134,48 @@
       text-wrap: balance
     }
 
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin: 4px 0 2px
+    }
+
+    .title-row h1 {
+      margin: 0
+    }
+
+    .hinfo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--hero-fg);
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    .hinfo-btn:hover {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    .hinfo-text {
+      margin: 0;
+      font-size: .95rem;
+      line-height: 1.65;
+      color: var(--fg);
+      white-space: pre-wrap;
+      text-align: left;
+      max-height: 62vh;
+      overflow-y: auto
+    }
+
     .sub {
       margin: 0 0 18px;
       color: var(--hero-mut)
@@ -837,6 +879,7 @@
       .note,
       .row-act,
       .doc-btn,
+      .hinfo-btn,
       .form,
       .pmodal {
         display: none !important
@@ -883,7 +926,10 @@
   <header class="hero">
     <div class="in">
       <p class="eyebrow">कौटुंबिक वृक्ष</p>
-      <h1>नेहते पाटील वंशवृक्ष</h1>
+      <div class="title-row">
+        <h1>नेहते पाटील वंशवृक्ष</h1>
+        <button id="family-info-btn" type="button" class="hinfo-btn" aria-label="माहिती">माहिती</button>
+      </div>
       <p class="sub">अमृत पाटील यांच्यापासून आजच्या पिढीपर्यंत</p>
       <div class="stats">
         <div><b id="s-total">0</b><span>व्यक्ती</span></div>
@@ -902,6 +948,19 @@
         <button id="print" type="button">प्रिंट / PDF</button>
       </div>
       <input id="card-photo" type="file" accept="image/*" hidden>
+      <div id="family-info-modal" class="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="family-info-title">
+        <div class="pmodal-box">
+          <button id="family-info-close" type="button" class="pmodal-close" aria-label="बंद करा">×</button>
+          <p id="family-info-title" class="pmodal-cap">नेहते पाटील वंशवृक्ष माहिती</p>
+          <p class="hinfo-text">जात :- लेवा पाटील 
+आडनाव :- नेहेते 
+मुळ स्थान :- नांदोद (गुजरात राज्य)
+कुलदैवत :- कालिंका माता (पावागड गुजरात)
+गोत्र :- वशिष्ठ 
+
+गुजरात राज्यांमधून नांदोद  येथून सन 1275 साली  1405 बैलगाड्या महाराष्ट्रात आल्या त्या  पैकी 705 गाड्या खान्देशात म्हणजे भुसावळ,यावल, सावदा, रावेर, जळगाव  येथे 700 गाड्या आल्या.तसेच वऱ्हाडात म्हणजे मलकापूर, बुलढाणा येथे  आल्या. खान्देशात आलेल्या 705 बैलगाड्या पैकी 1 गाडी अमृत पाटील हे पाडळसे ता. यावल  जि. जळगाव येथे आली. त्याचे पिढी प्रमाणे नावांची वंशावळ</p>
+        </div>
+      </div>
       <div id="photo-modal" class="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="photo-cap">
         <div class="pmodal-box">
           <button id="photo-close" type="button" class="pmodal-close" aria-label="बंद करा">×</button>
@@ -1309,7 +1368,17 @@
       });
       document.getElementById('photo-close').onclick = closePhoto;
       pModal.addEventListener('click', function (e) { if (e.target === pModal) closePhoto() });
-      window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pModal.hidden) closePhoto() });
+      var fInfoModal = document.getElementById('family-info-modal');
+      function closeFamilyInfo() { fInfoModal.hidden = true }
+      document.getElementById('family-info-btn').onclick = function () { fInfoModal.hidden = false };
+      document.getElementById('family-info-close').onclick = closeFamilyInfo;
+      fInfoModal.addEventListener('click', function (e) { if (e.target === fInfoModal) closeFamilyInfo() });
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!pModal.hidden) closePhoto();
+          if (!fInfoModal.hidden) closeFamilyInfo();
+        }
+      });
 
       var cardPhoto = document.getElementById('card-photo');
       cardPhoto.addEventListener('change', function () {
