@@ -995,8 +995,10 @@
           <img id="photo-big" alt="">
           <p id="photo-cap" class="pmodal-cap"></p>
           <p id="photo-info" class="pmodal-info" hidden></p>
-          <button id="photo-info-btn" type="button" class="pmodal-edit">माहिती जोडा</button>
+          <button id="photo-info-btn" type="button" class="pmodal-edit">संपादित करा</button>
           <form id="photo-info-form" class="pmodal-form" hidden>
+            <input id="photo-name-in" type="text" maxlength="60" placeholder="नाव" required aria-label="नाव">
+            <input id="photo-sn-in" type="text" maxlength="40" placeholder="आडनाव" aria-label="आडनाव">
             <textarea id="photo-info-in" rows="3" maxlength="500"
               placeholder="या व्यक्तीबद्दल अधिक माहिती लिहा…"></textarea>
             <input id="photo-info-pw" type="password" maxlength="80" autocomplete="off" placeholder="कुटुंबाचा पासवर्ड"
@@ -1038,24 +1040,37 @@
       function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
       function say(msg, kind) { st.textContent = msg || ''; st.className = 'status' + (kind ? ' ' + kind : '') }
 
-      function prep(x, path, father) {
+      function prep(x, path, pid) {
         var first = x.n.replace(/\s*पाटील\s*$/, '');
-        var n = { id: 'b' + path.join('-'), first: first, father: father || '', sn: 'पाटील', sfx: x.sfx || '', end: !!x.end, isNew: false, kids: [] };
+        var n = { id: 'b' + path.join('-'), pid: pid || '', first: first, sn: 'पाटील', sfx: x.sfx || '', end: !!x.end, isNew: false, kids: [] };
         baseCount++;
-        (x.c || []).forEach(function (k, i) { n.kids.push(prep(k, path.concat(i), first)) });
+        (x.c || []).forEach(function (k, i) { n.kids.push(prep(k, path.concat(i), n.id)) });
         return n;
       }
       rootNode = prep(BASE, [0], '');
-      var baseIds = {}, endIds = {}, baseFirst = {}; (function w(n) { baseIds[n.id] = 1; baseFirst[n.id] = n.first; if (n.end) endIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
+      var baseIds = {}, endIds = {}, baseNodes = {}; (function w(n) { baseIds[n.id] = 1; baseNodes[n.id] = n; if (n.end) endIds[n.id] = 1; n.kids.forEach(w) })(rootNode);
+
+      function nodeFirst(x) { return (!x.isNew && baseEdits[x.id] && baseEdits[x.id].name) ? baseEdits[x.id].name : x.first }
+      function nodeSn(x) { return (!x.isNew && baseEdits[x.id] && baseEdits[x.id].surname != null) ? baseEdits[x.id].surname : [x.sn, x.sfx].filter(Boolean).join(' ') }
+      function nodeFather(x) {
+        if (!x.pid) return '';
+        if (baseNodes[x.pid]) return nodeFirst(baseNodes[x.pid]);
+        for (var i = 0; i < added.length; i++) if (added[i].id === x.pid) return added[i].n;
+        return '';
+      }
+      function nodeFullName(x) {
+        var f = nodeFirst(x), sn = nodeSn(x), dad = nodeFather(x);
+        var hasSur = !!(sn && f.slice(-sn.length) === sn);
+        return (hasSur ? [f] : [f, dad, sn]).filter(Boolean).join(' ');
+      }
 
       var addedBy = {};
       function groupAdded() {
         addedBy = {};
-        var ids = {}, addedFirst = {}; added.forEach(function (d) { ids[d.id] = 1; addedFirst[d.id] = d.n });
+        var ids = {}; added.forEach(function (d) { ids[d.id] = 1 });
         added.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0) }).forEach(function (d) {
           var p = (baseIds[d.p] || ids[d.p]) ? d.p : rootNode.id;
-          var father = baseFirst[p] || addedFirst[p] || '';
-          (addedBy[p] = addedBy[p] || []).push({ id: d.id, first: d.n, father: father, sn: d.s, ph: d.ph, end: false, isNew: true, kids: [] });
+          (addedBy[p] = addedBy[p] || []).push({ id: d.id, pid: p, first: d.n, sn: d.s, sfx: '', ph: d.ph, end: false, isNew: true, kids: [] });
         });
       }
       function childrenOf(x) { return x.kids.concat(addedBy[x.id] || []) }
@@ -1069,13 +1084,12 @@
         row.style.setProperty('--g', 'color-mix(in oklab, var(--old) ' + Math.max(0, 100 - (d - 1) * 6) + '%, var(--young))');
         var ph = x.isNew ? x.ph : (basePhotos[x.id] || '');
         var hasPh = !!(ph && PH_OK.test(ph));
-        var hasSur = !!(x.sn && x.first.slice(-x.sn.length) === x.sn);
-        var fullName = (hasSur ? [x.first, x.sfx] : [x.first, x.father, x.sn, x.sfx]).filter(Boolean).join(' ');
+        var dispFirst = nodeFirst(x), dispSn = nodeSn(x), fullName = nodeFullName(x);
         if (hasPh) {
           var avb = mk('button', 'av-btn'); avb.type = 'button'; avb.dataset.view = ph;
           avb.dataset.viewid = x.id;
           avb.dataset.viewname = fullName;
-          avb.setAttribute('aria-label', x.first + ' यांचा मोठा फोटो पहा');
+          avb.setAttribute('aria-label', dispFirst + ' यांचा मोठा फोटो पहा');
           var im = mk('img', 'av'); im.alt = ''; im.width = 56; im.height = 56; im.src = ph;
           avb.appendChild(im); row.appendChild(avb);
         }
@@ -1084,9 +1098,9 @@
         nb.dataset.view = hasPh ? ph : '';
         nb.dataset.viewid = x.id;
         nb.dataset.viewname = fullName;
-        nb.setAttribute('aria-label', x.first + ' यांची माहिती पहा किंवा जोडा');
-        nb.appendChild(mk('span', 'name', x.first));
-        if (x.sn || x.sfx) nb.appendChild(mk('span', 'sn', [x.sn, x.sfx].filter(Boolean).join(' ')));
+        nb.setAttribute('aria-label', dispFirst + ' यांची माहिती पहा किंवा बदला');
+        nb.appendChild(mk('span', 'name', dispFirst));
+        if (dispSn) nb.appendChild(mk('span', 'sn', dispSn));
         hd.appendChild(nb);
         row.appendChild(hd);
         var meta = mk('div', 'row-meta');
@@ -1334,31 +1348,42 @@
 
       var pModal = document.getElementById('photo-modal'), pBig = document.getElementById('photo-big'), pCap = document.getElementById('photo-cap');
       var pInfo = document.getElementById('photo-info'), pInfoBtn = document.getElementById('photo-info-btn'), pInfoForm = document.getElementById('photo-info-form');
+      var pNameIn = document.getElementById('photo-name-in'), pSnIn = document.getElementById('photo-sn-in');
       var pInfoIn = document.getElementById('photo-info-in'), pInfoPw = document.getElementById('photo-info-pw'), pInfoErr = document.getElementById('photo-info-err');
       var viewPersonId = '';
-      function getPersonInfo(id) {
-        if (!id) return '';
-        if (baseIds[id]) return baseInfo[id] || '';
-        for (var i = 0; i < added.length; i++) if (added[i].id === id) return added[i].info || '';
-        return '';
+      function getPersonData(id) {
+        if (!id) return { first: '', surname: '', info: '', fullName: '' };
+        if (baseNodes[id]) {
+          var n = baseNodes[id];
+          return { first: nodeFirst(n), surname: nodeSn(n), info: baseInfo[id] || '', fullName: nodeFullName(n) };
+        }
+        for (var i = 0; i < added.length; i++) if (added[i].id === id) {
+          var d = added[i], obj = { id: d.id, pid: d.p, first: d.n, sn: d.s, sfx: '', isNew: true };
+          return { first: d.n, surname: d.s || '', info: d.info || '', fullName: nodeFullName(obj) };
+        }
+        return { first: '', surname: '', info: '', fullName: '' };
       }
-      function setLocalPersonInfo(id, val) {
-        if (baseIds[id]) { baseInfo[id] = val; return; }
-        for (var i = 0; i < added.length; i++) if (added[i].id === id) { added[i].info = val; break; }
+      function setLocalPersonData(id, name, surname, info) {
+        if (baseIds[id]) { baseEdits[id] = { name: name, surname: surname }; baseInfo[id] = info; return; }
+        for (var i = 0; i < added.length; i++) if (added[i].id === id) {
+          added[i].n = name; added[i].s = surname; added[i].info = info; break;
+        }
       }
       function renderModalInfo(val) {
         pInfo.textContent = val;
         pInfo.hidden = !val;
-        pInfoBtn.textContent = val ? 'माहिती बदला' : 'माहिती जोडा';
+        pInfoBtn.textContent = 'संपादित करा';
       }
       function showPhoto(src, name, id) {
         var hasImg = !!(src && PH_OK.test(src));
         if (!hasImg && !id) return;
         viewPersonId = id || '';
-        if (hasImg) { pBig.src = src; pBig.alt = name; pBig.hidden = false; }
+        var data = getPersonData(viewPersonId);
+        var cap = data.fullName || name;
+        if (hasImg) { pBig.src = src; pBig.alt = cap; pBig.hidden = false; }
         else { pBig.removeAttribute('src'); pBig.alt = ''; pBig.hidden = true; }
-        pCap.textContent = name;
-        renderModalInfo(getPersonInfo(viewPersonId));
+        pCap.textContent = cap;
+        renderModalInfo(data.info);
         pInfoForm.hidden = true;
         pInfoBtn.hidden = !viewPersonId;
         pInfoErr.textContent = '';
@@ -1372,12 +1397,15 @@
         pBig.removeAttribute('src');
       }
       pInfoBtn.onclick = function () {
-        pInfoIn.value = getPersonInfo(viewPersonId);
+        var data = getPersonData(viewPersonId);
+        pNameIn.value = data.first;
+        pSnIn.value = data.surname;
+        pInfoIn.value = data.info;
         pInfoPw.value = '';
         pInfoErr.textContent = '';
         pInfoBtn.hidden = true;
         pInfoForm.hidden = false;
-        pInfoIn.focus();
+        pNameIn.focus();
       };
       document.getElementById('photo-info-cancel').onclick = function () {
         pInfoForm.hidden = true;
@@ -1387,17 +1415,23 @@
       pInfoForm.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!viewPersonId || !configured) return;
+        var newName = pNameIn.value.trim().slice(0, 60);
+        if (!newName) { pInfoErr.textContent = 'नाव लिहा.'; return; }
         var pw = pInfoPw.value.trim();
         if (!pw) { pInfoErr.textContent = 'पासवर्ड आवश्यक आहे.'; return; }
-        var val = pInfoIn.value.trim().slice(0, 500);
+        var newSn = pSnIn.value.trim().slice(0, 40);
+        var newInfo = pInfoIn.value.trim().slice(0, 500);
         var btn = pInfoForm.querySelector('.go'); if (btn) btn.disabled = true;
         pInfoErr.textContent = '';
-        rpc('set_person_info', { p_pw: pw, p_id: viewPersonId, p_info: val }).then(function () {
-          setLocalPersonInfo(viewPersonId, val);
-          renderModalInfo(val);
+        rpc('update_person', { p_pw: pw, p_id: viewPersonId, p_name: newName, p_surname: newSn, p_info: newInfo }).then(function () {
+          setLocalPersonData(viewPersonId, newName, newSn, newInfo);
+          var data = getPersonData(viewPersonId);
+          pCap.textContent = data.fullName;
+          renderModalInfo(newInfo);
           pInfoForm.hidden = true;
           pInfoBtn.hidden = false;
           pInfoPw.value = '';
+          draw();
           return load();
         }).catch(function (err) {
           pInfoErr.textContent = err && err.wrong ? 'पासवर्ड चुकीचा आहे.' : 'माहिती जतन करता आली नाही.';
@@ -1433,7 +1467,7 @@
       });
 
       var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      var phCache = {}, basePhCache = {}, basePhotos = {}, baseInfo = {}, lastSig = null, netBad = false;
+      var phCache = {}, basePhCache = {}, basePhotos = {}, baseInfo = {}, baseEdits = {}, lastSig = null, netBad = false;
       function fetchPhotoBatch(ids, table, idCol, cache) {
         var chain = Promise.resolve();
         for (var i = 0; i < ids.length; i += 15)(function (part) {
@@ -1448,8 +1482,11 @@
         return Promise.all([
           api('people?select=id,parent,name,surname,created_at,has_photo,rev,info&order=created_at.asc&limit=2000')
             .catch(function () { return api('people?select=id,parent,name,surname,created_at,has_photo,rev&order=created_at.asc&limit=2000') }),
-          api('base_photos?select=node_id,rev,info&limit=2000')
-            .catch(function () { return api('base_photos?select=node_id,rev&limit=2000').catch(function () { return [] }) })
+          api('base_photos?select=node_id,rev,info,name,surname&limit=2000')
+            .catch(function () {
+              return api('base_photos?select=node_id,rev,info&limit=2000')
+                .catch(function () { return api('base_photos?select=node_id,rev&limit=2000').catch(function () { return [] }) })
+            })
         ]).then(function (res) {
           var rows = (res[0] || []).filter(function (v) { return v && UUID.test(v.id) && typeof v.name === 'string' && v.name && typeof v.parent === 'string' });
           var bRows = (res[1] || []).filter(function (v) { return v && typeof v.node_id === 'string' && baseIds[v.node_id] });
@@ -1463,17 +1500,19 @@
               var c = phCache[v.id];
               return { id: v.id, n: v.name.slice(0, 60), s: (v.surname || '').slice(0, 40), p: v.parent, t: Date.parse(v.created_at) || 0, info: (typeof v.info === 'string' ? v.info.slice(0, 500) : ''), ph: (v.has_photo && c && c.rev === v.rev) ? c.data : '' };
             });
-            var nextBase = {}, nextBaseInfo = {};
+            var nextBase = {}, nextBaseInfo = {}, nextBaseEdits = {};
             bRows.forEach(function (v) {
               var c = basePhCache[v.node_id];
               if (c && c.rev === v.rev && c.data) nextBase[v.node_id] = c.data;
               if (typeof v.info === 'string' && v.info) nextBaseInfo[v.node_id] = v.info.slice(0, 500);
+              if (typeof v.name === 'string' && v.name) nextBaseEdits[v.node_id] = { name: v.name.slice(0, 60), surname: typeof v.surname === 'string' ? v.surname.slice(0, 40) : '' };
             });
             var sig = list.map(function (d) { return d.id + '|' + d.n + '|' + d.s + '|' + d.p + '|' + d.info + '|' + (d.ph ? d.ph.length : 0) }).join('~')
               + '#' + Object.keys(nextBase).sort().map(function (k) { return k + '|' + (basePhCache[k] ? basePhCache[k].rev : 0) + '|' + nextBase[k].length }).join('~')
-              + '#' + Object.keys(nextBaseInfo).sort().map(function (k) { return k + '|' + nextBaseInfo[k] }).join('~');
+              + '#' + Object.keys(nextBaseInfo).sort().map(function (k) { return k + '|' + nextBaseInfo[k] }).join('~')
+              + '#' + Object.keys(nextBaseEdits).sort().map(function (k) { return k + '|' + nextBaseEdits[k].name + '|' + nextBaseEdits[k].surname }).join('~');
             if (netBad) { netBad = false; if (st.classList.contains('err') && !adding) say('') }
-            if (sig !== lastSig) { lastSig = sig; added = list; basePhotos = nextBase; baseInfo = nextBaseInfo; draw() }
+            if (sig !== lastSig) { lastSig = sig; added = list; basePhotos = nextBase; baseInfo = nextBaseInfo; baseEdits = nextBaseEdits; draw() }
           });
         }).catch(function () { netBad = true; say('जोडलेली नावे मिळवता आली नाहीत. कनेक्शन तपासा.', 'err') });
       }
