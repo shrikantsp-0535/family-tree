@@ -1012,7 +1012,6 @@
       <p class="status" id="st" role="status" aria-live="polite"></p>
       <div class="legend">
         <span><i class="sw g"></i> जुनी पिढी ते नवी पिढी</span>
-        <span><span class="b new">नवीन</span> नंतर जोडलेले नाव</span>
         <span><span class="b">वंश समाप्त</span> मूळ पानावर "End"</span>
       </div>
     </div>
@@ -1094,7 +1093,6 @@
         meta.appendChild(mk('span', 'gen', 'पिढी ' + d));
         if (count) meta.appendChild(mk('span', 'b', count + ' मुले'));
         if (x.end) meta.appendChild(mk('span', 'b', 'वंश समाप्त'));
-        if (x.isNew) meta.appendChild(mk('span', 'b new', 'नवीन'));
         row.appendChild(meta);
         var act = mk('div', 'row-act');
         if (tb) act.appendChild(tb);
